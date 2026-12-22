@@ -13,7 +13,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const SEGURANCA_ENVIO_ATIVA = true;
 // Chave pública oficial de teste da Cloudflare (sempre aprova).
 // Trocar pela chave real antes da publicação.
-const TURNSTILE_SITE_KEY = "1x00000000000000000000AA";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAG8lyTxpQFiakmkC";
 
 // Mapa — coordenadas iniciais (Três Lagoas, MS)
 const MAPA_LAT_INICIAL = -20.79;
