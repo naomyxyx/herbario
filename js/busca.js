@@ -10,11 +10,12 @@ let controladorEndereco = null;
 let temporizadorPlanta = null;
 let sequenciaAutocompletePlanta = 0;
 
-const PLANTAS_SEM_LOCALIZACAO_CONFIRMADA = new Set([
-  "camelia",
-  "camélia",
-  "melissa",
-  "rosa vermelha",
+// Ocultar apenas os pontos antigos sem confirmação, preservando novas aprovações.
+const PONTOS_NAO_CONFIRMADOS = new Map([
+  ["camelia", 2],
+  ["camélia", 2],
+  ["melissa", 3],
+  ["rosa vermelha", 5],
 ]);
 
 // Mantém a apresentação consistente enquanto registros antigos do catálogo
@@ -124,10 +125,11 @@ function normalizarDescricao(texto, referencias = []) {
   return /[.!?…]$/.test(normalizado.trim()) ? normalizado : `${normalizado.trim()}.`;
 }
 
-function plantaSemLocalizacaoConfirmada(planta) {
-  return PLANTAS_SEM_LOCALIZACAO_CONFIRMADA.has(
+function ocorrenciasConfirmadas(planta) {
+  const antigo = PONTOS_NAO_CONFIRMADOS.get(
     String(planta?.nome || "").trim().toLocaleLowerCase("pt-BR")
   );
+  return (planta.ocorrencias || []).filter(ponto => Number(ponto.id) !== antigo);
 }
 
 function formatarNomeTradicional(nome) {
@@ -364,9 +366,7 @@ function criarCardCatalogo(planta) {
     adicionarTextoPopup(card, `Usos: ${planta.usos}`, "card-usos");
   }
 
-  const quantidade = plantaSemLocalizacaoConfirmada(planta)
-    ? 0
-    : (planta.ocorrencias || []).length;
+  const quantidade = ocorrenciasConfirmadas(planta).length;
   const ocorrencias = document.createElement("p");
   ocorrencias.className = "card-ocorrencias";
   ocorrencias.textContent = `${quantidade} ${quantidade === 1 ? "localização" : "localizações"} no mapa`;
@@ -465,12 +465,11 @@ async function carregarMarcadoresIniciais() {
   try {
     let { data, error } = await supabaseClient
       .from("plantas_catalogo")
-      .select("nome,nome_cientifico,descricao,usos,ocorrencias(endereco,latitude,longitude)")
+      .select("nome,nome_cientifico,descricao,usos,ocorrencias(id,endereco,latitude,longitude)")
       .limit(200);
     if (error) { console.error("Erro ao carregar marcadores iniciais:", error); return; }
     (data || []).forEach((planta) => {
-      if (plantaSemLocalizacaoConfirmada(planta)) return;
-      (planta.ocorrencias || []).forEach((ocorrencia) => {
+      ocorrenciasConfirmadas(planta).forEach((ocorrencia) => {
         if (ocorrencia.latitude == null || ocorrencia.longitude == null) return;
         adicionarMarcadorResultado(ocorrencia.latitude, ocorrencia.longitude, criarConteudoPopup(planta, ocorrencia));
       });
@@ -499,7 +498,7 @@ function renderizarCatalogoFiltrado() {
   if (!lista) return;
   const filtro = document.getElementById("filtroLocalizacaoCatalogo")?.value || "todas";
   const plantas = plantasCatalogoAtual.filter((planta) => {
-    const temLocalizacao = !plantaSemLocalizacaoConfirmada(planta) && (planta.ocorrencias || []).length > 0;
+    const temLocalizacao = ocorrenciasConfirmadas(planta).length > 0;
     return filtro === "com" ? temLocalizacao : filtro === "sem" ? !temLocalizacao : true;
   });
   lista.replaceChildren();
@@ -589,8 +588,7 @@ async function buscarPlanta() {
     const resultadosPainel = [];
 
     data.forEach((planta) => {
-      if (plantaSemLocalizacaoConfirmada(planta)) return;
-      (planta.ocorrencias || []).forEach((ocorrencia) => {
+      ocorrenciasConfirmadas(planta).forEach((ocorrencia) => {
         if (
           ocorrencia.latitude == null ||
           ocorrencia.longitude == null
