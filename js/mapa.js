@@ -139,9 +139,11 @@ async function buscarEndereco() {
 
     map.setView([lat, lng], MAPA_ZOOM_BUSCA);
 
-    posicionarMarcador(lat, lng);
-
+    limparLocalCadastro();
     document.getElementById("enderecoPlanta").value = endereco;
+    posicionarMarcador(lat, lng);
+    // A busca livre pode trazer um trecho da rua em vez do número.
+    if (interpretarEndereco(endereco)) posicaoSelecionada = null;
     mostrarEnderecoNoPainel(endereco);
 
   } catch (erro) {

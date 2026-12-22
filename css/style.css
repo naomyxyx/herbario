@@ -331,6 +331,15 @@ h2, h3 {
   display: none;
 }
 
+#statusEnderecoPlanta { font-size: 14px; line-height: 1.45; color: #194b39; scroll-margin-top: 88px; }
+#statusEnderecoPlanta:empty, #mapaEnderecoPlanta[hidden], #confirmarCentro[hidden] { display: none; }
+#mapaEnderecoPlanta { height: 240px; position: relative; isolation: isolate; border-radius: 12px; }
+#mapaEnderecoPlanta::after {
+  content: "+"; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  color: #174b39; text-shadow: 0 0 3px white; font: bold 30px/1 sans-serif; z-index: 500; pointer-events: none;
+}
+#confirmarCentro { margin-top: 8px; min-height: 44px; }
+
 .status-seguranca-formulario {
   min-height: 20px;
   margin: 8px 0;

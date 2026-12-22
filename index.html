@@ -24,7 +24,7 @@
     href="https://unpkg.com/leaflet/dist/leaflet.css"
   >
 
-  <link rel="stylesheet" href="css/style.css?v=mobile2">
+  <link rel="stylesheet" href="css/style.css?v=endereco1">
   <script>
     // Evita que o navegador restaure uma posição antiga ao recarregar a página.
     // Âncoras explícitas, como #explorar ou #catalogo, continuam funcionando.
@@ -203,7 +203,7 @@
     <div id="formulario">
       <div class="formulario-cabecalho">
         <h3>Novo registro</h3>
-        <p>Primeiro escolha o local no mapa. Depois complete as informações abaixo.</p>
+        <p>Informe a planta e o endereço em Três Lagoas, MS. A localização será buscada automaticamente.</p>
       </div>
 
       <p class="formulario-secao">Espécie</p>
@@ -214,8 +214,11 @@
 
       <p class="formulario-secao">Localização</p>
       <div class="campo-formulario">
-        <label for="enderecoPlanta">Local encontrado</label>
-        <input type="text" id="enderecoPlanta" placeholder="Escolha o endereço no mapa" minlength="5" maxlength="250">
+        <label for="enderecoPlanta">Rua e número em Três Lagoas</label>
+        <input type="text" id="enderecoPlanta" placeholder="Ex.: Rua Paranaíba, 260" minlength="5" maxlength="250" aria-describedby="statusEnderecoPlanta">
+        <p id="statusEnderecoPlanta" role="status" tabindex="-1"></p>
+        <div id="mapaEnderecoPlanta" hidden aria-label="Escolha o ponto da planta em Três Lagoas"></div>
+        <button type="button" class="botao-secundario" id="confirmarCentro" hidden>Usar o centro do mapa</button>
       </div>
 
       <p class="formulario-secao">Descrição</p>
@@ -361,10 +364,11 @@
   ====================================== -->
 
   <script src="js/config.js"></script>
-  <script src="js/mapa.js"></script>
-  <script src="js/formulario.js?v=mobile2"></script>
+  <script src="js/mapa.js?v=endereco1"></script>
+  <script src="js/endereco.js"></script>
+  <script src="js/formulario.js?v=endereco1"></script>
   <script src="js/relatos.js"></script>
-  <script src="js/busca.js?v=mobile2"></script>
+  <script src="js/busca.js?v=catalogo1"></script>
   <script src="js/ui.js"></script>
 
   <script>

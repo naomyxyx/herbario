@@ -39,7 +39,7 @@ function abrirFormulario(forcarAbertura = false) {
 // VALIDAÇÕES NO NAVEGADOR
 // -----------------------------------------
 
-function validarDadosSubmissao(dados) {
+function validarCamposSubmissao(dados) {
   if (
     dados.nome_planta.length < LIMITES_SUBMISSAO.nomeMinimo ||
     dados.nome_planta.length > LIMITES_SUBMISSAO.nomeMaximo
@@ -58,6 +58,10 @@ function validarDadosSubmissao(dados) {
     return "A descrição deve ter no máximo 2.000 caracteres";
   }
 
+  return null;
+}
+
+function validarCoordenadas(dados) {
   if (
     !Number.isFinite(dados.latitude) ||
     dados.latitude < -90 ||
@@ -175,44 +179,45 @@ function reiniciarTurnstile() {
 // -----------------------------------------
 
 async function enviarFormulario() {
+  const botaoEnviar = document.getElementById("botaoEnviarFormulario");
+  if (botaoEnviar.disabled) return;
   const nome = document.getElementById("nomePlanta").value.trim();
   const endereco = document.getElementById("enderecoPlanta").value.trim();
   const descricao = document.getElementById("descricaoPlanta").value.trim();
   const campoArmadilha = document.getElementById("siteContato").value;
 
-  if (!posicaoSelecionada) {
-    mostrarPopup("Selecione a localização no mapa");
-    return;
-  }
-
   const novaSubmissao = {
     nome_planta: nome,
     endereco,
     descricao,
-    latitude: Number(posicaoSelecionada.lat),
-    longitude: Number(posicaoSelecionada.lng),
   };
 
-  const erroValidacao = validarDadosSubmissao(novaSubmissao);
+  const erroValidacao = validarCamposSubmissao(novaSubmissao);
 
   if (erroValidacao) {
     mostrarPopup(erroValidacao);
     return;
   }
 
-  if (SEGURANCA_ENVIO_ATIVA && !captchaToken) {
-    mostrarPopup("Conclua a verificação contra robôs");
-    return;
-  }
-
-  const botaoEnviar = document.querySelector(".botao-enviar");
-
-  if (botaoEnviar) {
-    botaoEnviar.disabled = true;
-    botaoEnviar.textContent = "Enviando...";
-  }
-
+  botaoEnviar.disabled = true;
+  botaoEnviar.textContent = "Localizando…";
+  let iniciouEnvio = false;
   try {
+    const ponto = await localizarCadastro(endereco);
+    if (!ponto || campoEnderecoPlanta.value.trim() !== endereco) return;
+    novaSubmissao.latitude = ponto.lat;
+    novaSubmissao.longitude = ponto.lng;
+    const erroLocal = validarCoordenadas(novaSubmissao);
+    if (erroLocal) return mostrarPopup(erroLocal);
+    if (nome !== document.getElementById("nomePlanta").value.trim() ||
+        descricao !== document.getElementById("descricaoPlanta").value.trim()) {
+      return mostrarPopup("Os dados mudaram durante a busca. Confira e envie novamente.");
+    }
+    if (SEGURANCA_ENVIO_ATIVA && !captchaToken) {
+      return mostrarPopup("Conclua a verificação contra robôs");
+    }
+    iniciouEnvio = true;
+    botaoEnviar.textContent = "Enviando...";
     if (SEGURANCA_ENVIO_ATIVA) {
       await enviarFormularioSeguro(
         novaSubmissao,
@@ -229,6 +234,7 @@ async function enviarFormulario() {
       botaoEnviar.classList.add("enviado");
       window.setTimeout(() => {
         botaoEnviar.classList.remove("enviado");
+        botaoEnviar.textContent = "Enviar para revisão";
       }, 2400);
     }
 
@@ -242,11 +248,11 @@ async function enviarFormulario() {
     if (botaoEnviar) {
       botaoEnviar.disabled = false;
       if (!botaoEnviar.classList.contains("enviado")) {
-        botaoEnviar.textContent = "Salvar planta";
+        botaoEnviar.textContent = "Enviar para revisão";
       }
     }
 
-    if (SEGURANCA_ENVIO_ATIVA) {
+    if (iniciouEnvio && SEGURANCA_ENVIO_ATIVA) {
       reiniciarTurnstile();
     }
   }
@@ -314,10 +320,5 @@ function limparFormulario() {
 
   atualizarStatusSeguranca("");
   inicioPreenchimento = Date.now();
-  posicaoSelecionada = null;
-
-  if (marcadorSelecao) {
-    map.removeLayer(marcadorSelecao);
-    marcadorSelecao = null;
-  }
+  limparLocalCadastro();
 }

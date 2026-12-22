@@ -382,7 +382,13 @@ function criarCardCatalogo(planta) {
       buscarPlanta();
       const pontoBusca = document.querySelector(".barra-buscas") || document.querySelector(".painel-resultados");
       if (pontoBusca) {
-        history.pushState(null, "", "#explorar");
+        if (history.state?.catalogoHerbario) {
+          // O mapa ocupa a etapa do catálogo, sem deixar uma janela sobre ele.
+          ocultarCatalogo();
+          history.replaceState(null, "", "#explorar");
+        } else {
+          history.pushState(null, "", "#explorar");
+        }
         // No celular, começa pela busca para manter mapa e painel no mesmo
         // enquadramento, sem deixar o catálogo entrar antes do resultado.
         const topoBusca = pontoBusca.getBoundingClientRect().top + window.scrollY;
@@ -458,6 +464,7 @@ async function carregarCatalogo() {
   data.slice(0, 3).forEach((planta) => lista.appendChild(criarCardCatalogo(planta)));
   const botaoTodas = document.getElementById("botaoVerTodasPlantas");
   if (botaoTodas) botaoTodas.hidden = false;
+  if (history.state?.catalogoHerbario) abrirCatalogoCompleto(history.state.plantaId);
 }
 
 // Mostra as ocorrências existentes assim que o mapa abre.
@@ -479,12 +486,21 @@ async function carregarMarcadoresIniciais() {
   }
 }
 
+let origemCatalogo = null;
+
 function abrirCatalogoCompleto(focoId = null) {
   const modal = document.getElementById("catalogoModal");
   const lista = document.getElementById("listaCatalogoCompleta");
   if (!modal || !lista) return;
   const filtro = document.getElementById("filtroLocalizacaoCatalogo");
   const verDetalhes = typeof focoId === "number" || typeof focoId === "string";
+  // Uma só etapa para a janela inteira, mesmo ao consultar vários cartões.
+  if (modal.hidden) {
+    if (!history.state?.catalogoHerbario) {
+      history.pushState({ catalogoHerbario: true, plantaId: verDetalhes ? focoId : null }, "");
+    }
+    origemCatalogo = { elemento: document.activeElement, topo: window.scrollY };
+  }
   if (filtro && verDetalhes) filtro.value = "todas";
   renderizarCatalogoFiltrado();
   modal.hidden = false;
@@ -498,7 +514,8 @@ function abrirCatalogoCompleto(focoId = null) {
       return;
     }
   }
-  document.getElementById("botaoFecharCatalogo")?.focus();
+  modal.querySelector(".catalogo-modal-conteudo").scrollTop = 0;
+  document.getElementById("botaoFecharCatalogo")?.focus({ preventScroll: true });
 }
 
 function renderizarCatalogoFiltrado() {
@@ -520,13 +537,28 @@ function renderizarCatalogoFiltrado() {
   plantas.forEach((planta) => lista.appendChild(criarCardCatalogo(planta)));
 }
 
-function fecharCatalogoCompleto() {
+function ocultarCatalogo() {
   const modal = document.getElementById("catalogoModal");
-  if (!modal) return;
+  if (!modal || modal.hidden) return;
   modal.hidden = true;
   document.body.classList.remove("catalogo-modal-aberto");
+  if (origemCatalogo) {
+    origemCatalogo.elemento?.focus({ preventScroll: true });
+    window.scrollTo({ top: origemCatalogo.topo, behavior: "instant" });
+    origemCatalogo = null;
+  }
 }
 
+function fecharCatalogoCompleto() {
+  if (document.getElementById("catalogoModal").hidden) return;
+  if (history.state?.catalogoHerbario) history.back();
+  else ocultarCatalogo();
+}
+
+window.addEventListener("popstate", (evento) => {
+  if (evento.state?.catalogoHerbario) abrirCatalogoCompleto(evento.state.plantaId);
+  else ocultarCatalogo();
+});
 
 // -----------------------------------------
 // BUSCA DE PLANTA
@@ -732,6 +764,7 @@ async function buscarSugestoesEndereco(valor) {
 
 
 function selecionarEndereco(nome, lat, lng) {
+  limparLocalCadastro();
   document.getElementById("endereco").value = nome;
   document.getElementById("enderecoPlanta").value = nome;
   limparSugestoes(document.getElementById("sugestoes"));
