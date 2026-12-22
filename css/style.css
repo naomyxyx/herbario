@@ -1215,3 +1215,92 @@ body.catalogo-modal-aberto { overflow: hidden; }
   .catalogo-modal { padding: 10px; }
   .catalogo-modal-conteudo { max-height: 94vh; border-radius: 18px; padding: 22px 16px; }
 }
+
+/* Celulares: compactar o espaço sem reduzir as áreas de toque. */
+@media (max-width: 620px) {
+  .cabecalho-site {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 56px;
+    padding: 6px clamp(10px, 3vw, 16px);
+  }
+  .marca { min-width: 0; gap: 7px; min-height: 44px; }
+  .marca-simbolo { width: 34px; height: 34px; flex: none; }
+  .marca-texto strong { font-size: 15px; overflow-wrap: anywhere; }
+  .botao-cabecalho {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    max-width: 44vw;
+    padding: 6px 10px;
+    text-align: center;
+    white-space: normal;
+    background: #ae4e1c;
+  }
+  .hero { padding: 32px 16px; gap: 22px; }
+  .hero h1 { font-size: clamp(28px, 9vw, 43px); }
+  .hero h1 span { white-space: normal; }
+  .hero-resumo { margin-top: 14px; font-size: 15px; line-height: 1.5; }
+  .hero-acoes { margin-top: 18px; gap: 6px; }
+  .hero-acoes a, .hero-links-editoriais a { display: inline-flex; align-items: center; min-height: 44px; }
+  .hero-como-funciona { padding: 16px; }
+  .hero-como-funciona h2 { font-size: 24px; }
+  .hero-texto-editorial { font-size: 14px; line-height: 1.5; }
+  .hero-links-editoriais { gap: 0; margin-top: 12px; padding-top: 6px; }
+  .catalogo, .contribuicao { padding: 30px 12px; scroll-margin-top: 62px; }
+  .catalogo-cabecalho { margin-bottom: 14px; gap: 10px; }
+  .catalogo h2, .contribuicao-chamada h2, .secao-cabecalho h2 { font-size: 30px; }
+  .catalogo-cabecalho p:not(.legenda-natural), .contribuicao-chamada > p:not(.legenda-natural) {
+    margin: 8px 0; font-size: 14px; line-height: 1.5;
+  }
+  .lista-catalogo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .card-planta {
+    min-height: 0;
+    padding: 14px 14px 10px;
+    gap: 4px;
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+  }
+  .card-planta h3 { font-size: 19px; line-height: 1.2; }
+  .card-planta > :is(div, p) { margin: 0; line-height: 1.4; }
+  .card-nome-tradicional, .botao-link-card { color: #99431c; }
+  .card-ver-mapa, .botao-link-card, #botaoAtualizarCatalogo, #botaoVerTodasPlantas {
+    min-height: 44px; font-size: 14px; margin: 0; padding: 6px 12px;
+  }
+  #listaCatalogo .card-planta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 6px;
+  }
+  #listaCatalogo .card-planta > :not(button) { grid-column: 1 / -1; }
+  #listaCatalogo .card-ver-mapa { justify-self: start; }
+  #listaCatalogo .botao-link-card { grid-column: 2; padding-inline: 5px; }
+  #listaCatalogo .card-sem-localizacao { display: none; }
+  #listaCatalogo .card-planta:has(.card-sem-localizacao) .card-ocorrencias { grid-column: 1; }
+  #listaCatalogo .card-descricao, #listaCatalogo .card-usos {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .catalogo-modal-conteudo { min-width: 0; padding: 16px 12px; }
+  .catalogo-modal-cabecalho { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-bottom: 14px; }
+  .botao-fechar-catalogo { grid-area: 1 / 2; width: 44px; height: 44px; }
+  .filtro-catalogo { grid-column: 1 / -1; }
+  .contribuicao { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  #formulario { padding: 16px 12px; border-radius: 16px; min-width: 0; scroll-margin-top: 68px; }
+  .formulario-cabecalho { margin-bottom: 12px; }
+  .formulario-cabecalho h3 { font-size: 24px; }
+  .formulario-cabecalho p { margin-top: 4px; line-height: 1.45; }
+  .formulario-secao { margin: 12px 0 4px; }
+  .campo-formulario { margin-bottom: 10px; }
+  .campo-formulario label { font-size: 13px; margin-bottom: 5px; flex-wrap: wrap; }
+  #formulario input, #formulario textarea, #formRelatoProblema :is(input,textarea,select),
+  .filtro-catalogo select, .search-campo input {
+    min-width: 0; min-height: 44px; font-size: 16px;
+  }
+  #formulario input, #formulario textarea { padding: 10px; }
+  #formulario textarea, #formRelatoProblema textarea { min-height: 92px; }
+  .turnstile-container { margin: 8px 0; width: 100%; }
+  .turnstile-container > div { margin-inline: auto; }
+  .status-seguranca-formulario { margin: 4px 0 8px; }
+}

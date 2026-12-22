@@ -12,6 +12,7 @@ const LIMITES_SUBMISSAO = {
 
 let captchaToken = null;
 let turnstileWidgetId = null;
+let carregandoTurnstile = false;
 let inicioPreenchimento = Date.now();
 
 
@@ -27,6 +28,7 @@ function abrirFormulario(forcarAbertura = false) {
 
   if (forcarAbertura || !estaVisivel) {
     inicioPreenchimento = Date.now();
+    inicializarTurnstile();
   }
 }
 
@@ -84,7 +86,7 @@ function atualizarStatusSeguranca(mensagem) {
 
 
 function inicializarTurnstile() {
-  if (!SEGURANCA_ENVIO_ATIVA) {
+  if (!SEGURANCA_ENVIO_ATIVA || carregandoTurnstile || turnstileWidgetId != null) {
     return;
   }
 
@@ -99,15 +101,30 @@ function inicializarTurnstile() {
     return;
   }
 
+  if (window.turnstile?.render) {
+    renderizar();
+    return;
+  }
+  carregandoTurnstile = true;
   const script = document.createElement("script");
 
   script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   script.async = true;
   script.defer = true;
 
-  script.addEventListener("load", function () {
+  script.addEventListener("error", function () {
+    carregandoTurnstile = false;
+    atualizarStatusSeguranca("Falha ao carregar a verificação. Abra o formulário novamente.");
+  });
+  script.addEventListener("load", renderizar);
+  document.head.appendChild(script);
+
+  function renderizar() {
+    carregandoTurnstile = false;
+    if (!conteiner.clientWidth) return;
     turnstileWidgetId = window.turnstile.render(conteiner, {
       sitekey: TURNSTILE_SITE_KEY,
+      size: conteiner.clientWidth < 300 ? "compact" : "flexible",
       action: "enviar_submissao",
       callback: function (token) {
         captchaToken = token;
@@ -122,9 +139,7 @@ function inicializarTurnstile() {
         atualizarStatusSeguranca("Não foi possível concluir a verificação.");
       },
     });
-  });
-
-  document.head.appendChild(script);
+  }
 }
 
 
@@ -291,6 +306,3 @@ function limparFormulario() {
     marcadorSelecao = null;
   }
 }
-
-
-inicializarTurnstile();

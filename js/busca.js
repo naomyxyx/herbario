@@ -483,12 +483,20 @@ function abrirCatalogoCompleto(focoId = null) {
   const modal = document.getElementById("catalogoModal");
   const lista = document.getElementById("listaCatalogoCompleta");
   if (!modal || !lista) return;
+  const filtro = document.getElementById("filtroLocalizacaoCatalogo");
+  const verDetalhes = typeof focoId === "number" || typeof focoId === "string";
+  if (filtro && verDetalhes) filtro.value = "todas";
   renderizarCatalogoFiltrado();
   modal.hidden = false;
   document.body.classList.add("catalogo-modal-aberto");
-  if (focoId) {
+  if (verDetalhes) {
     const card = lista.querySelector(`[data-planta-id="${focoId}"]`);
-    card?.scrollIntoView({ block: "center" });
+    if (card) {
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: "start", behavior: "instant" });
+      return;
+    }
   }
   document.getElementById("botaoFecharCatalogo")?.focus();
 }
