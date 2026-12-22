@@ -13,6 +13,8 @@ const LIMITES_SUBMISSAO = {
 let captchaToken = null;
 let turnstileWidgetId = null;
 let carregandoTurnstile = false;
+let tamanhoTurnstile = null;
+let observadorTurnstile = null;
 let inicioPreenchimento = Date.now();
 
 
@@ -122,9 +124,22 @@ function inicializarTurnstile() {
   function renderizar() {
     carregandoTurnstile = false;
     if (!conteiner.clientWidth) return;
+    if (!observadorTurnstile && "ResizeObserver" in window) {
+      observadorTurnstile = new ResizeObserver(renderizar);
+      observadorTurnstile.observe(conteiner);
+    }
+    const tamanho = conteiner.clientWidth < 300 ? "compact" : "flexible";
+    if (turnstileWidgetId != null) {
+      if (tamanho === tamanhoTurnstile) return;
+      window.turnstile.remove(turnstileWidgetId);
+      turnstileWidgetId = null;
+      captchaToken = null;
+      atualizarStatusSeguranca("");
+    }
+    tamanhoTurnstile = tamanho;
     turnstileWidgetId = window.turnstile.render(conteiner, {
       sitekey: TURNSTILE_SITE_KEY,
-      size: conteiner.clientWidth < 300 ? "compact" : "flexible",
+      size: tamanho,
       action: "enviar_submissao",
       callback: function (token) {
         captchaToken = token;

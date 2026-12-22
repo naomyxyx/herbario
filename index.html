@@ -24,7 +24,7 @@
     href="https://unpkg.com/leaflet/dist/leaflet.css"
   >
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=mobile2">
   <script>
     // Evita que o navegador restaure uma posição antiga ao recarregar a página.
     // Âncoras explícitas, como #explorar ou #catalogo, continuam funcionando.
@@ -362,9 +362,9 @@
 
   <script src="js/config.js"></script>
   <script src="js/mapa.js"></script>
-  <script src="js/formulario.js"></script>
+  <script src="js/formulario.js?v=mobile2"></script>
   <script src="js/relatos.js"></script>
-  <script src="js/busca.js"></script>
+  <script src="js/busca.js?v=mobile2"></script>
   <script src="js/ui.js"></script>
 
   <script>
@@ -428,6 +428,11 @@
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") fecharCatalogoCompleto();
     });
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./atualizacoes.js", { updateViaCache: "none" })
+        .catch((erro) => console.warn("Falha ao ativar a atualização automática", erro));
+    }
 
     carregarCatalogo();
     carregarMarcadoresIniciais();
