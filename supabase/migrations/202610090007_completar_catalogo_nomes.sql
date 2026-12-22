@@ -1,0 +1,38 @@
+-- Completa o catálogo com os nomes já identificados.
+-- Nenhuma ocorrência é criada: todas entram inicialmente sem localização.
+insert into public.plantas_catalogo (nome, nome_tradicional, nome_cientifico)
+values
+ ('FOLHA DA FORTUNA', 'Abàmọdà', 'Bryophyllum pinnatum'),
+ ('MANJERICÃO', 'Efínrín Àtà', 'Ocimum basilicum'),
+ ('ARRUDA', null, null),
+ ('QUEBRA-DEMANDA', null, 'Justicia gendarussa'),
+ ('ARÁLIA-CORTINA', 'Akosí', 'Polyscias guilfoylei'),
+ ('ESPADA-DE-SÃO-JORGE', null, 'Dracaena trifasciata'),
+ ('ESPADA-DE-SANTA-BÁRBARA', null, 'Dracaena angolensis'),
+ ('PINHÃO-ROXO', null, 'Jatropha gossypiifolia'),
+ ('SAMAMBAIA', null, null),
+ ('CANA-DO-BREJO', 'Teteregun', 'Costus spicatus'),
+ ('PEREGUN', 'Pèrègún', 'Dracaena fragrans'),
+ ('FOLHA DO RECONHECIMENTO', 'Akòkò', null),
+ ('GOIABEIRA', null, 'Psidium guajava'),
+ ('ACEROLEIRA', null, 'Malpighia emarginata'),
+ ('BOCAIÚVA', null, 'Acrocomia aculeata'),
+ ('PATA-DE-VACA', 'Abafê', 'Bauhinia forficata'),
+ ('ERVA CAPITÃO', 'Abẹ̀bẹ̀', 'Hydrocotyle bonariensis'),
+ ('AROEIRA', 'Àjọ̀bí', 'Schinus terebinthifolia'),
+ ('JAMBU', 'Awùrẹ́pépé', 'Acmella oleracea'),
+ ('LÍRIO-DO-BREJO', 'Balábá', 'Hedychium coronarium'),
+ ('BEM-ME-QUER', 'Banjókó', 'Wedelia paludosa'),
+ ('LEVANTE', 'Èré Tùntùn', 'Mentha viridis'),
+ ('CANELA-DE-VELHO', 'Igún Àgbà', 'Melastoma albicans'),
+ ('PARA-RAIO', 'Igi Mèsáàn', 'Melia azedarach'),
+ ('CAPEBA OU PARIPAROBA', 'Ewé Ìyá', 'Piper umbellatum'),
+ ('PITANGA', 'Itá', 'Eugenia uniflora'),
+ ('FOLHA DA BATATA-DOCE', 'Kúkúndùnkú', 'Ipomoea batatas'),
+ ('MAMONA', 'Làrà Funfun', 'Ricinus communis'),
+ ('MACAÇA OU CATINGA-DE-MULATA', 'Makasá', 'Aeollanthus suaveolens'),
+ ('CIPÓ-LEITE OU RAMA-DE-LEITE', 'Ogbó', 'Periploca nigrescens'),
+ ('ALFACE-D\'ÁGUA', 'Ojù Oró', 'Pistia stratiotes'),
+ ('KIKA-KIKA OU CAJAZEIRA', 'Okíkán', 'Spondias mombin'),
+ ('TANCHAGEM OU TRANSAGEM', 'Òpá', 'Plantago major')
+on conflict (lower(nome)) do nothing;

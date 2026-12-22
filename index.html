@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Herbário Coletivo</title>
+
+  <link rel="icon" href="icone.png" type="image/png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css"
+  >
+
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Evita que o navegador restaure uma posição antiga ao recarregar a página.
+    // Âncoras explícitas, como #explorar ou #catalogo, continuam funcionando.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("pageshow", () => {
+      if (!window.location.hash) window.setTimeout(() => window.scrollTo(0, 0), 0);
+    });
+  </script>
+</head>
+
+<body>
+  <header class="cabecalho-site">
+    <a class="marca" href="#inicio" aria-label="Herbário Coletivo — início">
+      <img class="marca-simbolo" src="terreiro-maria-conga-otimizada.png" alt="">
+      <span class="marca-texto">
+        <strong>Herbário Coletivo</strong>
+        <small>T.U Maria Conga</small>
+      </span>
+    </a>
+
+    <nav class="navegacao" aria-label="Navegação principal">
+      <a href="#explorar">Explorar</a>
+      <a href="#catalogo">Espécies</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+
+      <a class="botao-cabecalho" href="#contribuir">Adicionar um registro</a>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio" aria-labelledby="tituloHero">
+      <div class="hero-conteudo">
+        <p class="rotulo-tecnico">Três Lagoas, Mato Grosso do Sul — mapa coletivo</p>
+        <h1 id="tituloHero"><span>Bem-vindo ao</span><span>Herbário Coletivo.</span></h1>
+        <p class="hero-resumo">
+          Um mapa vivo das plantas, dos usos e dos saberes que crescem no território.
+        </p>
+        <div class="hero-acoes">
+          <a class="botao-primario" href="#explorar">Explorar o mapa</a>
+          <a class="botao-link" href="#catalogo">Conhecer as plantas disponíveis <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <aside class="hero-como-funciona" aria-labelledby="tituloComoFunciona">
+        <p class="rotulo-tecnico">Um herbário feito em conjunto</p>
+        <h2 id="tituloComoFunciona">Conhecimento que cresce com a cidade.</h2>
+        <p class="hero-texto-editorial">
+          Pesquise as plantas encontradas em Três Lagoas, descubra onde elas
+          estão no mapa e conheça os saberes associados a cada espécie. Se
+          encontrar uma planta que ainda não esteja registrada, você também
+          pode contribuir com o projeto.
+        </p>
+        <nav class="hero-links-editoriais" aria-label="Ações do Herbário">
+          <a href="#explorar">Explorar o mapa <span aria-hidden="true">→</span></a>
+          <a href="#contribuir">Adicionar um registro <span aria-hidden="true">→</span></a>
+        </nav>
+      </aside>
+    </section>
+
+    <section class="faixa-contexto" aria-label="Contexto do projeto">
+      <p>Natureza, território e memória coletiva reunidos em uma cartografia aberta.</p>
+      <span aria-hidden="true"></span>
+      <p>Conheça · Localize · Compartilhe</p>
+    </section>
+
+    <section class="explorar" id="explorar" aria-labelledby="tituloExplorar">
+      <div class="secao-cabecalho">
+        <div>
+          <p class="rotulo-tecnico">Plantas que contam histórias do território</p>
+          <h2 id="tituloExplorar">Explore o território</h2>
+        </div>
+        <p>Busque uma espécie ou um endereço para descobrir o que existe por perto.</p>
+      </div>
+
+      <div class="barra-buscas">
+        <div class="search-box">
+          <label for="buscaPlanta">Buscar por espécie</label>
+          <div class="search-campo">
+            <input type="search" id="buscaPlanta" placeholder="Ex.: boldo, camélia..." autocomplete="off" enterkeyhint="search">
+            <button type="button" id="botaoBuscarPlanta" aria-label="Buscar planta">
+              <svg class="icone-busca" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="m16 16 4 4"></path>
+              </svg>
+            </button>
+          </div>
+          <div id="sugestoesPlanta" class="sugestoes"></div>
+        </div>
+
+        <div class="search-box">
+          <label for="endereco">Buscar por lugar</label>
+          <div class="search-campo">
+            <input type="search" id="endereco" placeholder="Rua, bairro ou referência" autocomplete="off" enterkeyhint="search">
+            <button type="button" id="botaoBuscarEndereco" aria-label="Buscar endereço">
+              <svg class="icone-busca" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="m16 16 4 4"></path>
+              </svg>
+            </button>
+          </div>
+          <div id="sugestoes" class="sugestoes"></div>
+        </div>
+      </div>
+
+      <div class="explorador-mapa">
+        <aside class="painel-resultados" aria-labelledby="tituloResultados">
+          <div class="painel-resultados-cabecalho">
+            <span class="status-ponto" aria-hidden="true"></span>
+            <div>
+              <p class="rotulo-tecnico">Resultados da pesquisa</p>
+              <h3 id="tituloResultados">Descubra no mapa</h3>
+            </div>
+          </div>
+          <div id="listaResultadosMapa" class="lista-resultados-mapa" aria-live="polite">
+            <p class="painel-vazio">Pesquise uma planta para visualizar suas localizações e informações.</p>
+          </div>
+          <a class="link-reportar-mapa" href="#reportar-problema">
+            Viu algo de errado? <span>Reportar um problema →</span>
+          </a>
+        </aside>
+        <div class="mapa-moldura">
+          <div id="map"></div>
+          <span class="mapa-etiqueta">Três Lagoas · MS</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalogo" id="catalogo" aria-labelledby="tituloCatalogo">
+      <div class="catalogo-conteudo">
+        <div class="catalogo-cabecalho">
+          <div>
+            <p class="legenda-natural">Espécies do território</p>
+            <h2 id="tituloCatalogo">Catálogo de plantas</h2>
+            <p>Conheça as plantas cadastradas e veja onde foram encontradas.</p>
+          </div>
+          <button type="button" class="botao-secundario" id="botaoAtualizarCatalogo">
+            Registrar no catálogo
+          </button>
+        </div>
+        <div id="listaCatalogo" class="lista-catalogo" aria-live="polite">
+          <p class="catalogo-status">Carregando plantas...</p>
+        </div>
+        <div class="catalogo-rodape">
+          <button type="button" class="botao-secundario" id="botaoVerTodasPlantas">Ver todas as plantas</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="catalogo-modal" id="catalogoModal" hidden>
+      <div class="catalogo-modal-fundo" data-fechar-catalogo></div>
+      <section class="catalogo-modal-conteudo" role="dialog" aria-modal="true" aria-labelledby="tituloCatalogoModal">
+        <div class="catalogo-modal-cabecalho">
+          <div><p class="legenda-natural">Catálogo completo</p><h2 id="tituloCatalogoModal">Todas as plantas</h2></div>
+          <label class="filtro-catalogo" for="filtroLocalizacaoCatalogo"><span>Filtrar por localização</span><select id="filtroLocalizacaoCatalogo"><option value="todas">Todas</option><option value="com">Com localização</option><option value="sem">Sem localização</option></select></label>
+          <button type="button" class="botao-fechar-catalogo" id="botaoFecharCatalogo" aria-label="Fechar catálogo">×</button>
+        </div>
+        <div id="listaCatalogoCompleta" class="lista-catalogo lista-catalogo-modal"></div>
+      </section>
+    </div>
+
+
+  <!-- =====================================
+       CADASTRO
+  ====================================== -->
+
+  <section class="contribuicao" id="contribuir" aria-labelledby="tituloContribuir">
+    <div class="contribuicao-chamada">
+      <p class="legenda-natural">O mapa também cresce com você</p>
+      <h2 id="tituloContribuir">Encontrou uma planta?</h2>
+      <p>Compartilhe o local e o que você sabe. Todo envio passa por revisão antes de entrar no catálogo.</p>
+      <button type="button" class="botao-principal" id="botaoAbrirFormulario">
+        Adicionar um registro
+      </button>
+    </div>
+
+    <div id="formulario">
+      <div class="formulario-cabecalho">
+        <h3>Novo registro</h3>
+        <p>Primeiro escolha o local no mapa. Depois complete as informações abaixo.</p>
+      </div>
+
+      <p class="formulario-secao">Espécie</p>
+      <div class="campo-formulario">
+        <label for="nomePlanta">Nome da planta</label>
+        <input type="text" id="nomePlanta" placeholder="Como ela é conhecida?" minlength="2" maxlength="120">
+      </div>
+
+      <p class="formulario-secao">Localização</p>
+      <div class="campo-formulario">
+        <label for="enderecoPlanta">Local encontrado</label>
+        <input type="text" id="enderecoPlanta" placeholder="Escolha o endereço no mapa" minlength="5" maxlength="250">
+      </div>
+
+      <p class="formulario-secao">Descrição</p>
+      <div class="campo-formulario">
+        <label for="descricaoPlanta">O que você sabe sobre ela? <span>opcional</span></label>
+        <textarea id="descricaoPlanta" placeholder="Conte características, usos ou alguma observação" maxlength="2000"></textarea>
+      </div>
+
+    <!-- Campo invisível: robôs costumam preenchê-lo. -->
+    <div class="campo-armadilha" aria-hidden="true">
+      <label for="siteContato">Não preencha este campo</label>
+      <input
+        type="text"
+        id="siteContato"
+        name="siteContato"
+        tabindex="-1"
+        autocomplete="off"
+      >
+    </div>
+
+    <div
+      id="turnstile-container"
+      class="turnstile-container"
+      hidden
+    ></div>
+
+    <p
+      id="statusSegurancaFormulario"
+      class="status-seguranca-formulario"
+      aria-live="polite"
+    ></p>
+
+      <button type="button" class="botao-enviar" id="botaoEnviarFormulario">
+        Enviar para revisão
+      </button>
+    </div>
+  </section>
+
+  <section class="reportar-problema" id="reportar-problema" aria-labelledby="tituloReportarProblema">
+    <div>
+      <p class="legenda-natural">Ajude a manter o mapa confiável</p>
+      <h2 id="tituloReportarProblema">Viu algo de errado?</h2>
+      <p>Encontrou uma informação incorreta, uma localização imprecisa ou algum problema no mapa? Deixe esse registro sinalizado para revisão.</p>
+    </div>
+    <button type="button" class="botao-reportar" id="botaoAbrirRelato" aria-controls="formularioProblema" aria-expanded="false">Reportar um problema <span aria-hidden="true">→</span></button>
+  </section>
+
+  <section class="formulario-problema" id="formularioProblema" aria-labelledby="tituloFormularioProblema" hidden>
+    <div class="formulario-problema-cabecalho">
+      <p class="legenda-natural">Registro para revisão</p>
+      <h2 id="tituloFormularioProblema">Conte o que você encontrou</h2>
+      <p>Não é necessário informar e-mail ou telefone. A equipe revisará o relato antes de fazer qualquer alteração no mapa.</p>
+    </div>
+    <form id="formRelatoProblema" novalidate>
+      <p class="formulario-secao">Identificação do problema</p>
+      <div class="campo-formulario">
+        <label for="tipoProblema">Tipo de problema</label>
+        <select id="tipoProblema" required>
+          <option value="">Selecione uma opção</option>
+          <option value="informacao_incorreta">Informação incorreta</option>
+          <option value="localizacao_imprecisa">Localização imprecisa</option>
+          <option value="planta_duplicada">Planta ou ocorrência duplicada</option>
+          <option value="outro">Outro problema</option>
+        </select>
+      </div>
+      <div class="campo-formulario">
+        <label for="plantaRelato">Planta ou ocorrência relacionada <span>opcional</span></label>
+        <input type="text" id="plantaRelato" maxlength="120" placeholder="Nome da planta ou endereço">
+        <div id="sugestoesRelato" class="sugestoes sugestoes-relato" role="listbox" aria-label="Plantas cadastradas"></div>
+      </div>
+      <p class="formulario-secao">Detalhes</p>
+      <div class="campo-formulario">
+        <label for="descricaoRelato">O que precisa ser revisado?</label>
+        <textarea id="descricaoRelato" required minlength="10" maxlength="1500" placeholder="Explique brevemente o que está incorreto ou precisa ser atualizado."></textarea>
+      </div>
+      <div class="campo-armadilha" aria-hidden="true">
+        <label for="siteRelato">Não preencha este campo</label>
+        <input type="text" id="siteRelato" tabindex="-1" autocomplete="off">
+      </div>
+      <p id="statusRelatoProblema" class="status-relato-problema" aria-live="polite"></p>
+      <button type="submit" class="botao-enviar">Enviar relato</button>
+    </form>
+  </section>
+
+  <section id="sobre" class="sobre-projeto" aria-labelledby="tituloSobre">
+    <div class="sobre-cabecalho">
+      <p class="legenda-natural">Memória viva do território</p>
+      <h2 id="tituloSobre">Sobre o Herbário Coletivo</h2>
+    </div>
+    <div class="sobre-projeto-conteudo">
+      <div class="sobre-texto">
+        <p class="sobre-destaque">Raízes de um mapa de saberes, plantas e tradição.</p>
+        <p>O Herbário Coletivo nasceu no Terreiro Templo de Umbanda Maria Conga, a partir do curso <em>Ervas dos Orixás</em>, ministrado pelo Babalorixá David Palhano, do Ilé Ojú Intilé Àṣẹ Oniré.</p>
+        <p>Inspirada pela necessidade da comunidade de encontrar e consultar plantas, ervas, árvores e frutos, a Mãe de Santo do Templo de Umbanda Maria Conga, Verônica de Oyá, teve a ideia de criar um herbário coletivo: um espaço onde esses conhecimentos pudessem ser registrados, organizados e compartilhados.</p>
+        <p>Com o apoio de sua filha, Naomy, desenvolvedora web, a ideia se transformou em uma plataforma de pesquisa, mapeamento e catalogação. O site reúne informações sobre as espécies encontradas no território, seus nomes, localizações e saberes associados.</p>
+        <p>O objetivo é preservar memórias, valorizar conhecimentos tradicionais e ampliar o acesso às informações sobre as espécies presentes em nosso território. Este é um herbário feito em comunidade, e cada contribuição ajuda a fazê-lo crescer.</p>
+        <p class="sobre-observacao">As informações têm caráter educativo e cultural. Usos medicinais não substituem a orientação de profissionais da saúde.</p>
+      </div>
+    </div>
+  </section>
+  </main>
+
+
+  <!-- =====================================
+       POPUP
+  ====================================== -->
+
+  <div
+    id="popup"
+    class="popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="popup-texto"
+  >
+
+    <div class="popup-conteudo">
+
+      <p id="popup-texto"></p>
+
+      <button
+        type="button"
+        id="botaoFecharPopup"
+      >
+        OK
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================
+       DEPENDÊNCIAS
+  ====================================== -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+
+  <!-- =====================================
+       APLICAÇÃO
+  ====================================== -->
+
+  <script src="js/config.js"></script>
+  <script src="js/mapa.js"></script>
+  <script src="js/formulario.js"></script>
+  <script src="js/relatos.js"></script>
+  <script src="js/busca.js"></script>
+  <script src="js/ui.js"></script>
+
+  <script>
+    function confirmarBuscaPlanta() {
+      const blocoMapa = document.querySelector(".explorador-mapa");
+      if (blocoMapa) {
+        const topo = blocoMapa.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.max(0, topo - 12), behavior: "smooth" });
+      }
+      buscarPlanta();
+    }
+
+    document
+      .getElementById("botaoBuscarEndereco")
+      .addEventListener("click", buscarEndereco);
+
+    document
+      .getElementById("botaoBuscarPlanta")
+      .addEventListener("click", confirmarBuscaPlanta);
+
+    document.getElementById("buscaPlanta").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        confirmarBuscaPlanta();
+      }
+    });
+
+    document.getElementById("endereco").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        buscarEndereco();
+      }
+    });
+
+    document
+      .getElementById("botaoAbrirFormulario")
+      .addEventListener("click", abrirFormulario);
+
+    document
+      .getElementById("botaoEnviarFormulario")
+      .addEventListener("click", enviarFormulario);
+
+    document
+      .getElementById("botaoFecharPopup")
+      .addEventListener("click", fecharPopup);
+
+    document
+      .getElementById("botaoAtualizarCatalogo")
+      .addEventListener("click", () => {
+        history.pushState(null, "", "#contribuir");
+        abrirFormulario(true);
+        document.getElementById("contribuir")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+    document.getElementById("botaoVerTodasPlantas")
+      .addEventListener("click", abrirCatalogoCompleto);
+    document.getElementById("botaoFecharCatalogo")
+      .addEventListener("click", fecharCatalogoCompleto);
+    document.querySelector("[data-fechar-catalogo]")
+      .addEventListener("click", fecharCatalogoCompleto);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") fecharCatalogoCompleto();
+    });
+
+    carregarCatalogo();
+    carregarMarcadoresIniciais();
+  </script>
+
+</body>
+</html>
