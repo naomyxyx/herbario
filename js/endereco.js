@@ -5,6 +5,8 @@ const areaAjuste = document.getElementById("mapaEnderecoPlanta");
 const confirmarCentro = document.getElementById("confirmarCentro");
 let mapaAjuste;
 let consultaEndereco;
+let esperaPrevia;
+let marcadorPrevia;
 
 function chaveLocal(texto = "") {
   return String(texto).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
@@ -48,8 +50,11 @@ function fecharAjuste() {
 }
 
 function limparLocalCadastro() {
+  clearTimeout(esperaPrevia);
   consultaEndereco?.abort();
   consultaEndereco = null;
+  marcadorPrevia?.remove();
+  marcadorPrevia = null;
   fecharAjuste();
   statusEnderecoPlanta.textContent = "";
   posicaoSelecionada = null;
@@ -57,34 +62,69 @@ function limparLocalCadastro() {
   marcadorSelecao = null;
 }
 
-campoEnderecoPlanta.addEventListener("input", limparLocalCadastro);
+campoEnderecoPlanta.addEventListener("input", () => {
+  limparLocalCadastro();
+  const texto = campoEnderecoPlanta.value.trim();
+  if (!interpretarEndereco(texto)) return;
+  esperaPrevia = setTimeout(() => localizarCadastro(texto, true), 750);
+});
 
-function mostrarAjuste(pontos) {
+function mostrarAjuste(pontos, exato = null) {
   areaAjuste.hidden = false;
-  confirmarCentro.hidden = false;
+  confirmarCentro.hidden = Boolean(exato);
+  areaAjuste.classList.toggle("aguarda-ponto", !exato);
   if (!mapaAjuste) {
     mapaAjuste = L.map(areaAjuste, { scrollWheelZoom: false });
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "© OpenStreetMap contributors",
     }).addTo(mapaAjuste);
-    mapaAjuste.on("click", evento => escolher(evento.latlng));
-    confirmarCentro.addEventListener("click", () => escolher(mapaAjuste.getCenter()));
+    mapaAjuste.on("click", evento => selecionarPontoPrevia(evento.latlng));
+    confirmarCentro.addEventListener("click", () => selecionarPontoPrevia(mapaAjuste.getCenter()));
+    mapaAjuste.on("moveend", atualizarCentroPrevia);
   }
   mapaAjuste.invalidateSize();
-  mapaAjuste.fitBounds(pontos, { maxZoom: 17, padding: [18, 18], animate: false });
-  statusEnderecoPlanta.textContent = "Encontrei a rua, mas não consegui confirmar o número. Toque no local da planta ou ajuste o mapa e confirme o centro.";
-  statusEnderecoPlanta.focus();
-
-  function escolher({ lat, lng }) {
-    posicionarMarcador(lat, lng);
-    fecharAjuste();
-    statusEnderecoPlanta.textContent = "Ponto escolhido. Agora você pode enviar para revisão.";
-    statusEnderecoPlanta.focus();
+  if (exato) {
+    mapaAjuste.setView(exato, 17, { animate: false });
+    selecionarPontoPrevia(exato, true);
+  } else {
+    mapaAjuste.fitBounds(pontos, { maxZoom: 17, padding: [18, 18], animate: false });
+    statusEnderecoPlanta.textContent = "Encontrei a rua, mas não o número exato. Toque no local da planta ou ajuste o mapa e confirme o centro.";
   }
 }
 
-async function localizarCadastro(texto) {
+function atualizarCentroPrevia() {
+  const deslocado = !marcadorPrevia ||
+    mapaAjuste.latLngToContainerPoint(marcadorPrevia.getLatLng())
+      .distanceTo(mapaAjuste.getSize().divideBy(2)) > 8;
+  confirmarCentro.hidden = !deslocado;
+  areaAjuste.classList.toggle("aguarda-ponto", deslocado);
+}
+
+function selecionarPontoPrevia({ lat, lng }, automatico = false) {
+  posicionarMarcador(lat, lng);
+  if (!marcadorPrevia) {
+    marcadorPrevia = L.marker([lat, lng], {
+      draggable: true, icon: ICONE_PLANTA, alt: "Local da planta",
+    }).addTo(mapaAjuste);
+    marcadorPrevia.on("dragend", () => selecionarPontoPrevia(marcadorPrevia.getLatLng()));
+  } else {
+    marcadorPrevia.setLatLng([lat, lng]);
+  }
+  mapaAjuste.panTo([lat, lng], { animate: false });
+  confirmarCentro.hidden = true;
+  areaAjuste.classList.remove("aguarda-ponto");
+  statusEnderecoPlanta.textContent = automatico
+    ? "Confira o local. Se precisar, arraste o marcador ou toque no ponto correto."
+    : "Ponto ajustado. Confira o local antes de enviar.";
+}
+
+async function localizarCadastro(texto, previa = false) {
+  clearTimeout(esperaPrevia);
   if (posicaoSelecionada) return posicaoSelecionada;
+  if (consultaEndereco) {
+    if (!previa) statusEnderecoPlanta.focus();
+    return null;
+  }
   if (!areaAjuste.hidden) {
     statusEnderecoPlanta.focus();
     return null;
@@ -109,12 +149,14 @@ async function localizarCadastro(texto) {
     if (consulta !== consultaEndereco || campoEnderecoPlanta.value.trim() !== texto) return null;
     const { exato, proximos } = buscarPontosLocais(dados.features, endereco);
     if (exato) {
-      posicionarMarcador(exato.lat, exato.lng);
-      statusEnderecoPlanta.textContent = "Rua e número encontrados em Três Lagoas.";
-      return exato;
+      mostrarAjuste([exato], exato);
+      // Se o envio antecipou a prévia, deixar a pessoa conferir antes de enviar.
+      if (!previa) statusEnderecoPlanta.focus();
+      return null;
     }
     if (proximos.length) {
       mostrarAjuste(proximos);
+      if (!previa) statusEnderecoPlanta.focus();
       return null;
     }
     statusEnderecoPlanta.textContent = "Não encontrei essa rua em Três Lagoas. Confira a grafia ou use a busca por lugar no mapa principal.";
@@ -125,6 +167,6 @@ async function localizarCadastro(texto) {
     clearTimeout(limite);
     if (consultaEndereco === consulta) consultaEndereco = null;
   }
-  statusEnderecoPlanta.focus();
+  if (!previa) statusEnderecoPlanta.focus();
   return null;
 }

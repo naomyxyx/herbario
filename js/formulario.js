@@ -313,6 +313,7 @@ async function enviarFormularioSeguro(novaSubmissao, campoArmadilha) {
 
 function limparFormulario() {
   document.getElementById("nomePlanta").value = "";
+  if (typeof sugerirNomeCadastro === "function") sugerirNomeCadastro();
   document.getElementById("enderecoPlanta").value = "";
   document.getElementById("descricaoPlanta").value = "";
   document.getElementById("siteContato").value = "";

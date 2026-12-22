@@ -331,10 +331,24 @@ h2, h3 {
   display: none;
 }
 
-#statusEnderecoPlanta { font-size: 14px; line-height: 1.45; color: #194b39; scroll-margin-top: 88px; }
+#statusNomePlanta, #statusEnderecoPlanta { font-size: 14px; line-height: 1.45; color: #194b39; scroll-margin-top: 88px; }
+#statusNomePlanta:empty, #opcoesNomePlanta:empty { display: none; }
+#opcoesNomePlanta { display: grid; gap: 4px; }
+#opcoesNomePlanta button {
+  min-height: 44px; padding: 9px 12px; border: 1px solid #c4d9cd;
+  border-radius: 10px; background: white; color: #194b39;
+  text-align: left; font-size: 14px; overflow-wrap: anywhere; cursor: pointer;
+}
+#opcoesNomePlanta button:is(:hover, :focus-visible) { background: #e7f3e9; }
+#opcoesNomePlanta small { display: block; margin-top: 3px; font-size: 13px; }
 #statusEnderecoPlanta:empty, #mapaEnderecoPlanta[hidden], #confirmarCentro[hidden] { display: none; }
 #mapaEnderecoPlanta { height: 240px; position: relative; isolation: isolate; border-radius: 12px; }
-#mapaEnderecoPlanta::after {
+#mapaEnderecoPlanta .leaflet-marker-icon {
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #174b39, 0 0 0 5px white, 0 4px 12px #17372d66;
+}
+#mapaEnderecoPlanta.aguarda-ponto::after {
   content: "+"; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
   color: #174b39; text-shadow: 0 0 3px white; font: bold 30px/1 sans-serif; z-index: 500; pointer-events: none;
 }

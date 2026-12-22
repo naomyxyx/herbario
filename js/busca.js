@@ -461,6 +461,7 @@ async function carregarCatalogo() {
   }
 
   plantasCatalogoAtual = data;
+  sugerirNomeCadastro();
   data.slice(0, 3).forEach((planta) => lista.appendChild(criarCardCatalogo(planta)));
   const botaoTodas = document.getElementById("botaoVerTodasPlantas");
   if (botaoTodas) botaoTodas.hidden = false;
@@ -848,3 +849,63 @@ function selecionarPlanta(nome) {
 }
 
 document.getElementById("filtroLocalizacaoCatalogo")?.addEventListener("change", renderizarCatalogoFiltrado);
+
+// No cadastro, escolher uma sugestão conserva o nome usado na aprovação.
+const campoNomeCadastro = document.getElementById("nomePlanta");
+const statusNomeCadastro = document.getElementById("statusNomePlanta");
+const opcoesNomeCadastro = document.getElementById("opcoesNomePlanta");
+
+function nomeParecido(a, b) {
+  if (a.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + Number(a.length >= b.length)) === b.slice(i + Number(b.length >= a.length));
+}
+
+function sugerirNomeCadastro() {
+  opcoesNomeCadastro.replaceChildren();
+  statusNomeCadastro.textContent = "";
+  const termo = chavePlanta({ nome: campoNomeCadastro.value }).replace(/\s+/g, " ");
+  if (termo.length < 2 || !plantasCatalogoAtual.length) return;
+
+  const sugestoes = [];
+  for (const planta of plantasCatalogoAtual) {
+    const nomes = [...new Set([planta.nome, nomePopularDaPlanta(planta),
+      nomeTradicionalDaPlanta(planta), nomeCientificoDaPlanta(planta)].filter(Boolean))];
+    const chaves = nomes.map(nome => chavePlanta({ nome }).replace(/\s+/g, " "));
+    if (chaves[0] === termo) {
+      statusNomeCadastro.textContent = "Planta já cadastrada. Você pode indicar uma nova localização.";
+      return;
+    }
+    const ordem = Math.min(...chaves.map(nome => nome === termo ? 0 :
+      nome.startsWith(termo) ? 1 : nome.includes(termo) ? 2 : nomeParecido(termo, nome) ? 3 : 4));
+    if (ordem < 4) sugestoes.push({ nomes, ordem });
+  }
+  if (!sugestoes.length) return;
+  sugestoes.sort((a, b) => a.ordem - b.ordem);
+  statusNomeCadastro.textContent = "É uma destas plantas? Se for, escolha o nome do catálogo.";
+  for (const { nomes } of sugestoes.slice(0, 5)) {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.textContent = nomes[0];
+    if (nomes.length > 1) {
+      const complemento = document.createElement("small");
+      complemento.textContent = nomes.slice(1).join(" · ");
+      botao.appendChild(complemento);
+    }
+    botao.addEventListener("click", () => {
+      campoNomeCadastro.value = nomes[0];
+      sugerirNomeCadastro();
+      document.getElementById("enderecoPlanta").focus();
+    });
+    opcoesNomeCadastro.appendChild(botao);
+  }
+}
+
+campoNomeCadastro.addEventListener("input", sugerirNomeCadastro);
+campoNomeCadastro.parentElement.addEventListener("keydown", evento => {
+  if (evento.key !== "Escape" || !opcoesNomeCadastro.childElementCount) return;
+  opcoesNomeCadastro.replaceChildren();
+  statusNomeCadastro.textContent = "";
+  campoNomeCadastro.focus();
+});

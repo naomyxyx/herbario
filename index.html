@@ -24,7 +24,7 @@
     href="https://unpkg.com/leaflet/dist/leaflet.css"
   >
 
-  <link rel="stylesheet" href="css/style.css?v=endereco1">
+  <link rel="stylesheet" href="css/style.css?v=previa1">
   <script>
     // Evita que o navegador restaure uma posição antiga ao recarregar a página.
     // Âncoras explícitas, como #explorar ou #catalogo, continuam funcionando.
@@ -203,13 +203,15 @@
     <div id="formulario">
       <div class="formulario-cabecalho">
         <h3>Novo registro</h3>
-        <p>Informe a planta e o endereço em Três Lagoas, MS. A localização será buscada automaticamente.</p>
+        <p>Digite a rua e o número em Três Lagoas, MS. Confira o ponto no mapa antes de enviar.</p>
       </div>
 
       <p class="formulario-secao">Espécie</p>
       <div class="campo-formulario">
         <label for="nomePlanta">Nome da planta</label>
-        <input type="text" id="nomePlanta" placeholder="Como ela é conhecida?" minlength="2" maxlength="120">
+        <input type="text" id="nomePlanta" placeholder="Como ela é conhecida?" minlength="2" maxlength="120" autocomplete="off" aria-describedby="statusNomePlanta" aria-controls="opcoesNomePlanta">
+        <p id="statusNomePlanta" role="status"></p>
+        <div id="opcoesNomePlanta" role="group" aria-label="Plantas do catálogo"></div>
       </div>
 
       <p class="formulario-secao">Localização</p>
@@ -364,11 +366,11 @@
   ====================================== -->
 
   <script src="js/config.js"></script>
-  <script src="js/mapa.js?v=endereco1"></script>
-  <script src="js/endereco.js"></script>
-  <script src="js/formulario.js?v=endereco1"></script>
+  <script src="js/mapa.js?v=previa1"></script>
+  <script src="js/endereco.js?v=previa1"></script>
+  <script src="js/formulario.js?v=previa1"></script>
   <script src="js/relatos.js"></script>
-  <script src="js/busca.js?v=catalogo1"></script>
+  <script src="js/busca.js?v=previa1"></script>
   <script src="js/ui.js"></script>
 
   <script>

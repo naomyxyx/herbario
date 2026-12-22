@@ -11,11 +11,17 @@ function formulario() {
   const obter = id => elementos[id] ??= {
     hidden: true, value: "", style: {}, focus() {},
     addEventListener(nome, acao) { this[nome] = acao; },
-    classList: { add() {}, remove() {}, contains() { return false; } },
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
   };
   const ctx = vm.createContext({
     document: { getElementById: obter }, URL, AbortController, setTimeout, clearTimeout,
     window: { setTimeout() {} }, console, SEGURANCA_ENVIO_ATIVA: true,
+    ICONE_PLANTA: {},
+    L: {
+      map: () => ({ on() {}, invalidateSize() {}, setView() {}, panTo() {}, fitBounds() {} }),
+      tileLayer: () => ({ addTo() {} }),
+      marker: () => ({ addTo() { return this; }, on() {}, remove() {}, setLatLng() {} }),
+    },
     marcadorSelecao: null, posicaoSelecionada: null, mostrarPopup() {},
     posicionarMarcador(lat, lng) { ctx.posicaoSelecionada = { lat, lng }; },
     supabaseClient: { functions: { async invoke(nome, { body }) {
@@ -39,6 +45,8 @@ const ponto = {
 test("rua e número chegam à função simulada com latitude e longitude na ordem certa", async () => {
   const { ctx, envios, obter } = formulario();
   ctx.fetch = async () => ({ ok: true, json: async () => ({ features: [ponto] }) });
+  await ctx.localizarCadastro(obter("enderecoPlanta").value, true);
+  assert.equal(obter("mapaEnderecoPlanta").hidden, false);
   await ctx.enviarFormulario();
   assert.equal(envios.length, 0); // sem CAPTCHA
   vm.runInContext('captchaToken = "token-ficticio"', ctx);
@@ -50,6 +58,20 @@ test("rua e número chegam à função simulada com latitude e longitude na orde
   assert.equal(envios[0].body.endereco, "Av. Ranulpho Marques Leal, 3484");
   assert.equal(obter("formulario").style.display, "none");
   assert.equal(ctx.posicaoSelecionada, null);
+});
+
+test("envio antecipado exibe a prévia e aguarda conferência mesmo com CAPTCHA", async () => {
+  const { ctx, obter, envios } = formulario();
+  ctx.fetch = async () => ({ ok: true, json: async () => ({ features: [ponto] }) });
+  vm.runInContext('captchaToken = "token-ficticio"', ctx);
+  await ctx.enviarFormulario();
+  assert.equal(envios.length, 0);
+  assert.equal(obter("mapaEnderecoPlanta").hidden, false);
+  ctx.selecionarPontoPrevia({ lat: -20.78, lng: -51.66 });
+  await ctx.enviarFormulario();
+  assert.equal(envios[0].body.latitude, -20.78);
+  assert.equal(envios[0].body.longitude, -51.66);
+  assert.equal(obter("mapaEnderecoPlanta").hidden, true);
 });
 
 test("não aceita automaticamente outro município, número diferente ou posição ambígua", () => {
@@ -70,6 +92,7 @@ test("editar o endereço durante a consulta descarta a resposta antiga", async (
   const envio = ctx.enviarFormulario();
   obter("enderecoPlanta").value = "Rua Paranaíba, 260";
   obter("enderecoPlanta").input();
+  ctx.limparLocalCadastro(); // cancela a nova busca agendada neste teste
   liberar({ ok: true, json: async () => ({ features: [ponto] }) });
   await envio;
   assert.equal(ctx.posicaoSelecionada, null);

@@ -59,6 +59,11 @@ function posicionarMarcador(lat, lng) {
       lat: posicao.lat,
       lng: posicao.lng,
     };
+    if (marcadorPrevia) {
+      marcadorPrevia.setLatLng(posicao);
+      mapaAjuste.panTo(posicao, { animate: false });
+      statusEnderecoPlanta.textContent = "Ponto ajustado no mapa principal.";
+    }
   });
 }
 
